@@ -1,19 +1,21 @@
 <script setup>
 import { useRoute } from 'vue-router'
+import { useAuthStore } from './stores/auth'
 import TopNavbar from './components/layout/TopNavbar.vue'
 
 const route = useRoute()
+const authStore = useAuthStore()
 </script>
 
 <template>
   <div
     class="min-h-screen bg-[#09090b] text-zinc-100 font-sans selection:bg-indigo-500/30 selection:text-white flex flex-col overflow-x-hidden"
   >
-    <!-- Top Navbar with Tabs -->
-    <TopNavbar />
+    <!-- Top Navbar with Tabs (visible only when authenticated) -->
+    <TopNavbar v-if="authStore.isAuthenticated" />
 
     <!-- Main Content Canvas -->
-    <main class="flex-1 p-6 md:p-8 lg:p-10 max-w-7xl mx-auto w-full">
+    <main :class="['flex-1 p-6 md:p-8 lg:p-10 mx-auto w-full', authStore.isAuthenticated ? 'max-w-7xl' : '']">
       <router-view v-slot="{ Component }">
         <transition name="fade" mode="out-in">
           <component :is="Component" :key="route.path" />
@@ -21,8 +23,9 @@ const route = useRoute()
       </router-view>
     </main>
 
-    <!-- Bottom Status Bar / Footer -->
+    <!-- Bottom Status Bar / Footer (visible only when authenticated) -->
     <footer
+      v-if="authStore.isAuthenticated"
       class="flex-none h-10 border-t border-zinc-800 bg-zinc-950 px-8 flex items-center justify-between text-[10px] text-zinc-500 uppercase tracking-widest font-bold"
     >
       <div class="flex items-center gap-4">

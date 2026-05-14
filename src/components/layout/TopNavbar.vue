@@ -1,9 +1,11 @@
-<script setup lang="ts">
+<script setup>
 import { useRouter, useRoute } from 'vue-router';
-import { Bell, Search } from 'lucide-vue-next';
+import { Bell, Search, LogOut } from 'lucide-vue-next';
+import { useAuthStore } from '../../stores/auth';
 
 const router = useRouter();
 const route = useRoute();
+const authStore = useAuthStore();
 
 const navItems = [
   { name: 'Dashboard', path: '/' },
@@ -16,13 +18,25 @@ const secondaryNav = [
   { name: 'Settings', path: '/settings' },
 ];
 
-const isActive = (path: string) => {
+const isActive = (path) => {
   if (path === '/') return route.path === '/';
   return route.path.startsWith(path);
 };
 
-const navigate = (path: string) => {
+const navigate = (path) => {
   router.push(path);
+};
+
+const handleLogout = () => {
+  authStore.logout();
+  router.push('/login');
+};
+
+const userInitials = () => {
+  if (!authStore.user) return '??';
+  const first = authStore.user.firstName?.charAt(0) || '';
+  const last = authStore.user.lastName?.charAt(0) || '';
+  return (first + last).toUpperCase();
 };
 </script>
 
@@ -47,14 +61,23 @@ const navigate = (path: string) => {
 
         <!-- Avatars & Notifications -->
         <div class="flex items-center gap-4">
-          <div class="flex -space-x-2">
-            <div title="Marcus Chen" class="w-8 h-8 rounded-full border-2 border-zinc-900 bg-emerald-500 flex items-center justify-center text-[10px] font-bold text-white cursor-help">MC</div>
-            <div title="Elena Rodriguez" class="w-8 h-8 rounded-full border-2 border-zinc-900 bg-blue-500 flex items-center justify-center text-[10px] font-bold text-white cursor-help">ER</div>
-            <div class="w-8 h-8 rounded-full border-2 border-zinc-900 bg-zinc-700 flex items-center justify-center text-[10px] font-bold text-zinc-400">+4</div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-medium text-zinc-400 hidden lg:inline">{{ authStore.user?.username }}</span>
+            <div
+              :title="authStore.user?.firstName + ' ' + authStore.user?.lastName"
+              class="w-8 h-8 rounded-full border-2 border-zinc-800 bg-indigo-500 flex items-center justify-center text-[10px] font-bold text-white cursor-help"
+            >
+              {{ userInitials() }}
+            </div>
           </div>
+
           <button class="p-2 rounded-full hover:bg-zinc-800 text-zinc-400 relative">
             <Bell class="w-5 h-5" />
             <span class="absolute top-2 right-2 w-2 h-2 bg-indigo-500 rounded-full border-2 border-zinc-900"></span>
+          </button>
+
+          <button @click="handleLogout" class="p-2 rounded-full hover:bg-rose-500/10 text-zinc-500 hover:text-rose-400 transition-colors" title="Déconnexion">
+            <LogOut class="w-5 h-5" />
           </button>
         </div>
       </div>
